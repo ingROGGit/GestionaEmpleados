@@ -69,13 +69,8 @@
 										<a class="btn btn-success" th:text="${valesEntregados}"></a>
 									</div>
 								</div>
-							<h4 class="card-title" sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_OPERADOR')">
-								<!--								<a th:href="@{/ValesDespensa/exportarPDF?TIPOEXPOR=PDF}" class="btn btn-secondary">Exportar a PDF</a>-->
-								<!--								<a th:href="@{/ValesDespensa/exportarExcelThread?TIPOEXPOR=EXCEL}"-->
-								<!--									class="btn btn-success link-Download">Exportar a-->
-								<!--									Excel</a>-->
-								<!--								<a th:if="${fileExDownload}" th:href="@{/ValesDespensa/FileExcel}"-->
-								<!--									class="btn btn-success">Descargar Reporte</a>-->
+<!--							<h4 class="card-title" sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_OPERADOR')">-->
+								<h4 class="card-title" >
 								<h2>
 									<input class="form-control" id="search" type="text" placeholder="Buscar..">
 

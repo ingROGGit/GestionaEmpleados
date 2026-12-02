@@ -9,6 +9,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -54,6 +55,7 @@ import com.gestion.empleados.entity.Empleados;
 import com.gestion.empleados.entity.ExtractoSINAVIDFilesEntity;
 import com.gestion.empleados.entity.HistoricoExtSINAVIDEntity;
 import com.gestion.empleados.entity.HorariosEntity;
+import com.gestion.empleados.entity.ModSalSINAVIDFilesEntity;
 import com.gestion.empleados.entity.MotivoTESONEntity;
 import com.gestion.empleados.entity.PersepcionesEntity;
 import com.gestion.empleados.entity.PuestosEntity;
@@ -84,6 +86,7 @@ import com.gestion.empleados.repository.EmpleadosRepositoryJPA;
 import com.gestion.empleados.repository.ExtractoSINAVIDFilesRepository;
 import com.gestion.empleados.repository.HistoricoExtSINAVIDRepository;
 import com.gestion.empleados.repository.HorariosRepositoryJPA;
+import com.gestion.empleados.repository.ModSalSINAVIDFileRepository;
 import com.gestion.empleados.repository.MotivoTESONRepository;
 import com.gestion.empleados.repository.PersepcionesRepositoryJPA;
 import com.gestion.empleados.repository.PuestosRepositoryJPA;
@@ -165,9 +168,10 @@ public class ProcesaFileXLSXThread {
 	private ValesDespensaRepositoryJPA valesDespensaJPA;
 	@Autowired
 	private AcuseFileRepository acuseFileJPA;
-
+	@Autowired
+	private ModSalSINAVIDFileRepository modSalJPA;
 	@Async
-	public void run(File fileProces, String tipoCarga, String quinString, Date fechaCarga) {
+	public void run(File fileProces, String tipoCarga, String quinString, Date fechaCarga,String tipoVales) {
 		try {
 			OPCPackage pkg = null;
 			Workbook Workbook = null;
@@ -183,7 +187,11 @@ public class ProcesaFileXLSXThread {
 					AltaSINAVIDFilesEntity alsinfile = AltaSINAVIDFilesEntity.builder().alta(fileProces.getName())
 							.fechaAlta(new Date()).fileAlta(Files.readAllBytes(fileProces.toPath())).build();
 					this.alsinfileJPA.save(alsinfile);
-				} else if (tipoCarga.equals("CACUSINAVID")) {
+				}else if (tipoCarga.equals("CMODSAL")) {
+					ModSalSINAVIDFilesEntity alsinfile = ModSalSINAVIDFilesEntity.builder().alta(fileProces.getName())
+							.fechaAlta(new Date()).fileAlta(Files.readAllBytes(fileProces.toPath())).build();
+					this.modSalJPA.save(alsinfile);
+				}  else if (tipoCarga.equals("CACUSINAVID")) {
 					Empleados emp = null;
 					String namefilecorregido=fileProces.getName().trim();
 					if (fileProces.getName().contains(" ")) {
@@ -265,6 +273,7 @@ public class ProcesaFileXLSXThread {
 								break;
 							} else {
 								if (Row.getCell(0) != null) {
+									if(tipoVales.equals("LA1")) {
 									if (Row.getCell(0).getCellType() == CellType.STRING) {
 										Empleados empleado = this.empleadosJPA
 												.findByNombreCompleto(Row.getCell(0).getStringCellValue().trim());
@@ -278,6 +287,29 @@ public class ProcesaFileXLSXThread {
 													.entregado(false).build();
 											this.valesDespensaJPA.save(vales);
 										}
+									}
+								}
+									if(tipoVales.equals("LA2")) {
+										if (Row.getCell(1).getCellType() == CellType.STRING) {
+											Empleados empleado = this.empleadosJPA.findById(Row.getCell(4).getCellType() == CellType.NUMERIC
+													? (long) Row.getCell(4).getNumericCellValue()
+															: Long.valueOf(Row.getCell(4).getStringCellValue()));
+											if (empleado != null) {
+												ValesDespensaEntity vales = ValesDespensaEntity.builder().empleado(empleado)
+														.folio(Row.getCell(1).getCellType() == CellType.NUMERIC
+																? Long.toString((long) Row.getCell(1).getNumericCellValue())
+																: Row.getCell(1).getStringCellValue())
+														.importe(BigDecimal.valueOf(Row.getCell(2).getNumericCellValue())
+																.setScale(2, RoundingMode.HALF_UP))
+														.fechaRegistro(LocalDateTime.now())
+														.fechaConsulta(new java.sql.Date(Row.getCell(3).getDateCellValue().getTime()))
+														.entregado(false).build();
+												this.valesDespensaJPA.save(vales);
+											}
+										}
+									}
+									if(tipoVales.equals("LA3")) {
+										
 									}
 								}
 							}

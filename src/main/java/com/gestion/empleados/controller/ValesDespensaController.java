@@ -1,6 +1,7 @@
 package com.gestion.empleados.controller;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -44,7 +45,7 @@ public class ValesDespensaController {
 		Optional<ValesDespensaEntity> valeDespensa=this.valesDespensaJPA.findById(id);
 		modelo.put("valeDespensa", valeDespensa.get());
 		modelo.put("titulo", "Entrega Tarjeta de Vales");
-		return "ValesDespensa/entregaTarjetaModal";
+		return "valesDespensa/entregaTarjetaModal";
 	}
 	@PostMapping("ValesDespensa/entregarTarjeta")
 	public String entregarTarjeta(@Valid ValesDespensaEntity valeAdd,
@@ -69,6 +70,33 @@ public class ValesDespensaController {
 		Optional<ValesDespensaEntity> valeDespensa=this.valesDespensaJPA.findById(id);
 		modelo.put("valeDespensa", valeDespensa.get());
 		modelo.put("titulo", "Detalles Tarjeta de Vales");
-		return "ValesDespensa/DetalleTarjetaModal";
+		return "valesDespensa/DetalleTarjetaModal";
+	}
+	@GetMapping("ValesDespensa/listaValesAddLote")
+	public String registraValesDespensa(Model model) {
+		List<ValesDespensaEntity> lvalesDespensa = this.valesDespensaJPA.findAll();
+		model.addAttribute("titulo", "Listado Vales de Despensa");
+		model.addAttribute("totalVales", this.valesDespensaJPA.count());
+		model.addAttribute("valesEntregados", this.valesDespensaJPA.countByEntregadoIsTrue());
+		model.addAttribute("lvalesDespensa", lvalesDespensa);
+		return "valesDespensa/listaValesAddLote";
+	}
+	@GetMapping("ValesDespensa/registraLote/{id}")
+	public String registraLote(@PathVariable(value = "id") UUID id,
+			Map<String, Object> modelo, RedirectAttributes flash) {
+		Optional<ValesDespensaEntity> valeDespensa=this.valesDespensaJPA.findById(id);
+		modelo.put("valeDespensa", valeDespensa.get());
+		modelo.put("titulo", "Registrar Datos");
+		return "valesDespensa/registraDatos";
+	}
+	@PostMapping("ValesDespensa/registraDatos")
+	public String registraDatos(@Valid ValesDespensaEntity valeAdd,
+			Map<String, Object> modelo, RedirectAttributes flash) {
+		ValesDespensaEntity valeDespensa=this.valesDespensaJPA.getById(valeAdd.getId());
+		valeDespensa.setEntregado(false);
+		valeDespensa.setNLote(valeAdd.getNLote());
+		this.valesDespensaJPA.save(valeDespensa);
+		flash.addFlashAttribute("success", "Lote registrado al empleado: "+valeDespensa.getEmpleado().getId()+" "+valeDespensa.getEmpleado().getNombre());
+		return "redirect:/ValesDespensa/listaValesAddLote";
 	}
 }

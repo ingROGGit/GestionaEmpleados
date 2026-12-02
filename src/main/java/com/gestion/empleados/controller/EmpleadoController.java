@@ -397,10 +397,10 @@ public class EmpleadoController {
 				e.getPuestosEntity().getPuesto();
 			if (e.getServicioEntity() != null)
 				e.getServicioEntity().getServicio();
-			if (e.getDetallePercepcione() != null)
-				e.getDetallePercepcione().get(0);
-			if (e.getDetalleDeducciones() != null)
-				e.getDetalleDeducciones().get(0);
+			List<DetallePersepcionesEntity> detallePer=this.detallePerJPA.findByEmpleadoPerAndQuincenaCatDP_IdQNA(e, quinCatSelectGet);
+			e.setDetallePercepcione(detallePer);
+			List<DetalleDeduccionesEntiy> detalleDed=this.detalleDedJPA.findByEmpleadoDDAndQuincenaCatDD_IdQNA(e, quinCatSelectGet);
+			e.setDetalleDeducciones(detalleDed);
 		}
 		ExportExcelThread exexcel = new ExportExcelThread(file.getAbsolutePath(), "Empleados", null, null, lempeados,
 				quinCatSelectGet);
@@ -475,6 +475,7 @@ public class EmpleadoController {
 		CatalogoCarga.put("CFALTANTES", "Carga Detalles faltantes de PER y DED");
 		CatalogoCarga.put("CVAL", "Carga Vales de Despensa");
 		CatalogoCarga.put("CACUSINAVID", "Carga Acuses SINAVID");
+		CatalogoCarga.put("CMODSAL", "Carga Modificacion de Salario");
 		model.addAttribute("titulo", "EXCEL " + CatalogoCarga.get(TIPOCARGA));
 		model.addAttribute("TIPOCARGA", TIPOCARGA);
 		model.addAttribute("quin", "");
@@ -490,7 +491,8 @@ public class EmpleadoController {
 			@RequestParam("fileXLS") MultipartFile[] lfileXLS, @RequestParam("TIPOCARGA") String TIPOCARGA,
 			@RequestParam("CatalogoCarga") String CatalogoCarga,
 			@RequestParam(required = false) String quinCatSelectPost, @RequestParam(required = false) String tipoAcuse,
-			@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaExt) {
+			@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaExt,
+			@RequestParam(required = false) String tipoVales) {
 		try {
 			if (TIPOCARGA.equals("CPRE") || TIPOCARGA.equals("CNOM")) {
 				if (this.quincenaJPA.countByQuinCat_IdQNAAndSueldoNetoIsNotNull(quinCatSelectPost) > 0)
@@ -505,9 +507,9 @@ public class EmpleadoController {
 					throw new Exception(e);
 				}
 				if (TIPOCARGA.equals("CACUSINAVID"))
-					this.thread.run(filewrite, TIPOCARGA, tipoAcuse, fechaExt);
+					this.thread.run(filewrite, TIPOCARGA, tipoAcuse, fechaExt,tipoVales);
 				else
-					this.thread.run(filewrite, TIPOCARGA, quinCatSelectPost, fechaExt);
+					this.thread.run(filewrite, TIPOCARGA, quinCatSelectPost, fechaExt,tipoVales);
 				modelo.addAttribute("success", "Archivo cargado Satisfactoriamente se prosesaran en segundo plano");
 				status.setComplete();
 				flash.addFlashAttribute("success", "Archivo procesado con éxito.");

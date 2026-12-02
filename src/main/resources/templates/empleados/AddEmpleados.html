@@ -94,6 +94,18 @@
 											data-target="#reservationdate" placeholder="Seleccione una fecha" />
 									</div>
 								</div>
+								
+								<div th:if="${#lists.contains({'CVAL'}, TIPOCARGA)}"
+									class="col-lg-6 col-md-6 col-sm-6 col-xs-12" align="center">
+									<label>TIPO VALES: </label>
+									<select class="form-control" id="tipoVales" name="tipoVales"
+										required>
+										<option value="">select </option>
+										<option th:value='LA1'>TIPO A1</option>
+									<option th:value='LA2'>TIPO A2</option>
+									<option th:value='LA3'>TIPO A3</option>
+									</select>
+								</div>
 							</div>
 							<div class="row"></div>
 							<div class="row">

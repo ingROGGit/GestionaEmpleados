@@ -1,0 +1,45 @@
+	<div class="col-lg-12 col-md-12 col-sm-12 container justify-content-center card text-center">
+		<a>
+			<h2><span th:text="${titulo}"></span></h2>
+		</a>
+	</div>
+	<div class="card-body">
+		<form th:action="@{/ValesDespensa/registraDatos}" th:object="${valeDespensa}" method="post">
+			<input type="hidden" th:field="*{id}" />
+			<div class="row">
+				<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
+					Numero Empleado: <li class="list-group-item" th:text="${valeDespensa.empleado.id}"></li>
+					</li>
+				</div>
+				<div class="col-lg-5 col-md-5 col-sm-5 col-xs-12">
+					Nombre: <li class="list-group-item" th:text="${valeDespensa.empleado.nombreCompleto}"></li>
+				</div>
+				<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+					Tarjeta:<input id="tarjeta" class="list-group-item" th:field="*{folio}" th:value="${valeDespensa.folio}"
+						readonly></input>
+				</div>
+				<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
+					<label>Lote:</label>
+					<input id="scanerInput" type="text" inputmode="numeric" class="form-control" th:field="${valeDespensa.nLote}" />
+				</div>
+			</div>
+			<div class="row">
+				
+			</div>
+			<div class="row">
+				<div class="col-lg-3 col-md-3 col-sm-3 col-xs-3">
+				</div>
+				<div class="col-lg-6 col-md-6 col-sm-6 col-xs-6">
+					<div class="box-footer">
+						<input type="submit" value="Guardar" class="btn btn-primary">
+					</div>
+				</div>
+				<div class="col-lg-3 col-md-3 col-sm-3 col-xs-3">
+				</div>
+			</div>
+		</form>
+	</div>
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+	</div>

@@ -2,6 +2,7 @@ package com.gestion.empleados.entity;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -56,6 +57,8 @@ public class ValesDespensaEntity extends AuditableDateEntity implements Serializ
     private LocalDateTime fechaEntrega;
     @Column(name="fechaRegistro")
     private LocalDateTime fechaRegistro;
+    @Column(name="fechaConsulta")
+    private Date fechaConsulta;
 	@Override
 	public String toString() {
 		return "BancosEntity [id=" + id + ", folio=" + folio + ", Empleado=" + empleado.getId()+" "+empleado.getNombre() + "]";

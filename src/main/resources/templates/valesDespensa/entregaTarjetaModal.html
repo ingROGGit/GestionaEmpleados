@@ -44,9 +44,8 @@
 	</div>
 	<script>
 		function validaTarjeta(){
-			const input1 = document.getElementById('tarjeta').value;
-			const input2 = document.getElementById('scanerInput').value;
-
+			const input1 = document.getElementById('tarjeta').value.trim();
+			const input2 = document.getElementById('scanerInput').value.trim();
 			// 2. Comparar si son diferentes
 			if (input1 !== input2) {
 				// 3. Detener el envío del formulario

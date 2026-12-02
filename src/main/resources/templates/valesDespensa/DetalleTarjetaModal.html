@@ -6,17 +6,27 @@
 	</div>
 	<div class="card-body">
 			<div class="row">
-				<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+				<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
 					Numero Empleado: <li class="list-group-item" th:text="${valeDespensa.empleado.id}"></li>
 					</li>
-					Fecha de Entrega: <li class="list-group-item" th:text="${valeDespensa.fechaEntrega}"></li>
-					</li>
 				</div>
-				<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+				<div class="col-lg-5 col-md-5 col-sm-5 col-xs-12">
 					Nombre: <li class="list-group-item" th:text="${valeDespensa.empleado.nombreCompleto}"></li>
 				</div>
 				<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
 					Tarjeta:<li class="list-group-item" th:text="${valeDespensa.folio}"></li>
+				</div>
+				<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
+					Importe:<li class="list-group-item" th:text="${valeDespensa.importe}"></li>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
+					Fecha de Registro: <li class="list-group-item" th:text="${valeDespensa.fechaRegistro}"></li>
+					</li>
+				</div>
+				<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
+					Fecha de Entrega: <li class="list-group-item" th:text="${valeDespensa.fechaEntrega}"></li>
 				</div>
 			</div>
 			<th:block th:if="${valeDespensa!=null}">
