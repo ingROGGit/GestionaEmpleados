@@ -59,6 +59,13 @@ public class ValesDespensaEntity extends AuditableDateEntity implements Serializ
     private LocalDateTime fechaRegistro;
     @Column(name="fechaConsulta")
     private Date fechaConsulta;
+    @Column(name = "bloqueo")
+	private Boolean bloqueo;
+    @Column(name = "existencia")
+   	private Boolean existencia;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_quincenaCAT", nullable = true)
+    private QuincenaCatEntity quinCat;
 	@Override
 	public String toString() {
 		return "BancosEntity [id=" + id + ", folio=" + folio + ", Empleado=" + empleado.getId()+" "+empleado.getNombre() + "]";

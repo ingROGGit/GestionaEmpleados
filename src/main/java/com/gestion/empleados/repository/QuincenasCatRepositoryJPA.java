@@ -15,4 +15,8 @@ public interface QuincenasCatRepositoryJPA extends JpaRepository<QuincenaCatEnti
 	public List<String> findByAllIdQNA();
 	@Query("select q.idQNA from QuincenaCatEntity q where :hoy BETWEEN  q.fechaInicio and q.fechaFin AND idQNA NOT LIKE '%R%' AND idQNA NOT LIKE '%AGN%'")
 	public String findQNAACT(@Param("hoy") Date hoy);
+	@Query("select q.idQNA from QuincenaCatEntity q where q.idQNA LIKE '%VALE%'")
+	public List<String> findByIdQNALik();
+	@Query("select q.idQNA from QuincenaCatEntity q where :hoy BETWEEN  q.fechaInicio and q.fechaFin AND idQNA LIKE '%VALE%'")
+	public String findQNAVALE(@Param("hoy") Date hoy);
 }

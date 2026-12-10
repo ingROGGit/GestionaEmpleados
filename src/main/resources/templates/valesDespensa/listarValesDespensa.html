@@ -43,10 +43,7 @@
 				</div>
 				<div class="py-4 ml-5 mr-5">
 					<div class="carf bg-light">
-						<!--								<div class="sidebar-brand"> -->
-						<!--									<a href="menu" class="brand-link"> -->
-						<!--										<span class="brand-text fw-light" th:text="${titulo}"></span>-->
-						<!--								</div> -->
+
 						<div class="card-body col-lg-12 col-md-12 col-sm-12 col-xs-12">
 							<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 							<link rel="stylesheet"
@@ -61,16 +58,81 @@
 										th:text="${'El reporte se encuentra en proceso de Generacion o ya fue descargado'}">&times;</span>
 								</button>
 							</div>
-							<div class="row">
-									<div class="col-lg-6 col-md-6 col-sm-6 container justify-content-center card">
-										<label class="input-group-text" for="pageSize">Total Vales:</label>
-										<a class="btn btn-info" th:text="${totalVales}"></a>
-										<label class="input-group-text" for="pageSize">Entregados:</label>
-										<a class="btn btn-success" th:text="${valesEntregados}"></a>
+							<div class="card-body" style="display: true;">
+								<form th:action="@{'/ValesDespensa/entregaTarValesDespensa'}"
+									th:object="${quinCatSelectPost}" id="searchForm2" method="post">
+									<div class="row">
+										<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+											<label>Quincena: </label>
+											<select class="form-control" id="quinCatSelectPost"
+												name="quinCatSelectPost">
+												<option value="">--seleccionar--</option>
+												<option th:each="qna : ${LquincenasCat}" th:value="${qna}"
+													th:text="${qna}" th:selected="${qna == quincenasCat}"></option>
+											</select>
+										</div>
+										<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+											<label> </label>
+											<button type="submit" name="accion" class="btn btn-primary pull-right"
+												value="search">Cargar Vales</button>
+										</div>
+										<th:block sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ADMIN1')">
+										<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+											<label>RECIBE </label>
+											<label>Nombre: </label>
+											<input type="text" oninput="this.value = this.value.toUpperCase()" id="recibeName" name="recibeName" class="form-control"/>
+											<label>Puesto: </label>
+											<input type="text" oninput="this.value = this.value.toUpperCase()" id="recibePue" name="recibePue" class="form-control"/>
+											<label> </label>
+											<a sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ADMIN1')"
+												class="btn btn-success btn-sm"
+												 href="javascript:void(0);"
+												   th:data-url="@{/ValesDespensa/excelCierreDiario/}"
+												   onclick="generarCierre(this)">Cierre
+												Diario</a>
+										</div>
+										<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+											<label>TESTIGO </label>
+											<label>Nombre: </label>
+											<input type="text" oninput="this.value = this.value.toUpperCase()" id="testigoName" name="recibeName" class="form-control"/>
+											<label>Puesto: </label>
+											<input type="text" oninput="this.value = this.value.toUpperCase()" id="testigoPue" name="recibePue" class="form-control"/>
+											<label>Numero de Oficio </label>
+											<input type="text" oninput="this.value = this.value.toUpperCase()" id="NOficio" name="NOficio" class="form-control"/>
+										</div>
 									</div>
+									<div class="row" style="float: left;">
+										<a sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ADMIN1')"
+												class="btn btn-success btn-sm"
+												href="javascript:void(0);"
+												   th:data-url="@{/ValesDespensa/excelFirmas/}"
+												   onclick="generarFirmas(this)">Reporte
+												de Firmas</a>
+												<a sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ADMIN1')"
+												class="btn btn-danger btn-sm"
+												href="javascript:void(0);"
+												   th:data-url="@{/ValesDespensa/excelBloqueos/}"
+												   onclick="generarBloqueos(this)">Reporte de Bloqueos</a>
+									</div>
+									</th:block>
+								</form>
+							</div>
+							<div class="row">
+								<div class="col-lg-3 col-md-3 col-sm-3 container justify-content-center card">
+									<label class="input-group-text" for="pageSize">Total Vales:</label>
+									<a class="btn btn-info" th:text="${totalVales}"></a>
+
 								</div>
-<!--							<h4 class="card-title" sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_OPERADOR')">-->
-								<h4 class="card-title" >
+								<div class="col-lg-3 col-md-3 col-sm-3 container justify-content-center card">
+									<label class="input-group-text" for="pageSize">Entregados:</label>
+									<a class="btn btn-success" th:text="${valesEntregados}"></a>
+								</div>
+								<div class="col-lg-3 col-md-3 col-sm-3 container justify-content-center card">
+									<label class="input-group-text" for="pageSize">Por Entregar:</label>
+									<a class="btn btn-warning" th:text="${valesPendientes}"></a>
+								</div>
+							</div>
+							<h4 class="card-title">
 								<h2>
 									<input class="form-control" id="search" type="text" placeholder="Buscar..">
 
@@ -90,25 +152,27 @@
 									</thead>
 									<tbody>
 										<tr th:each="val : ${lvalesDespensa}"
-											th:style="${val.entregado ==true} ? 'background-color: #c6efce;' : ''">
+											th:style="${val.entregado ==true} ? 'background-color: #c6efce;' :(${val.bloqueo ==true} ? 'background-color: #ffcccc;' : (${val.existencia ==false} ? 'background-color: #ffcc99;' : '')) ">
 											<td th:text="${val.empleado.id}"></td>
 											<td th:text="${val.empleado.nombreCompleto}"></td>
 											<td th:text="${val.folio}"></td>
 											<td th:text="${val.importe}"></td>
 											<td th:text="${val.nLote}"></td>
-											<td sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_OPERADOR','ROLE_OPERADORCUENTAS','ROLE_OPERADORSINAVID')"
-												class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+											<td class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
 												<a class="btn btn-info btn-sm link-detail"
 													th:href="@{/ValesDespensa/verDetallesVales/} + ${val.id}">Detalles</a>
 												<a th:if="${val.entregado == false}"
 													class="btn btn-success btn-sm link-detail"
 													th:href="@{/ValesDespensa/entregaTarjeta/} + ${val.id}">Entregar</a>
+												<a th:if="${val.bloqueo == false}" class="btn btn-danger btn-sm"
+													onclick="return confirm('Esta seguro de Bloquear Tarjeta');"
+													th:href="@{/ValesDespensa/bloqueoTarjeta/} + ${val.id}">Bloquear</a>
 											</td>
 										</tr>
 									</tbody>
 								</table>
 							</div>
-							<nav th:replace="paginator-nav :: paginator"></nav>
+<!--							<nav th:replace="paginator-nav :: paginator"></nav>-->
 						</div>
 					</div>
 					<div id="modalDetaills" class="modal fade bd-example-modal-xl" tabindex="-1" role="dialog"
@@ -147,9 +211,71 @@
 				</div>
 
 				<script>
+					function generarCierre(elemento) {
+					    // 1. Obtener el valor actual del select
+					    const quincena = document.getElementById('quinCatSelectPost').value;
+						const recibeName1 = document.getElementById('recibeName').value;
+						const recibePue1 = document.getElementById('recibePue').value;
+						const testigoName1 = document.getElementById('testigoName').value;
+						const testigoPue1 = document.getElementById('testigoPue').value;
+						const NOficio1 = document.getElementById('NOficio').value;
+					    // 2. Validar que el usuario haya seleccionado una opción
+					    if (!quincena) {
+					        alert('Por favor, selecciona una quincena primero.');
+					        return false;
+					    }
+					
+					    // 3. Pedir confirmación y redirigir
+					    if (confirm('¿Está seguro de Generar Cierre?')) {
+					        const baseUrl = elemento.getAttribute('data-url');
+					        const params = new URLSearchParams({
+					            recibeName: recibeName1,
+					            recibePue: recibePue1,
+					            testigoName: testigoName1,
+					            testigoPue: testigoPue1,
+					            NOficio: NOficio1
+					        });
+					        window.location.href = baseUrl + encodeURIComponent(quincena)+ "?" + params.toString();
+					    }
+					}
+					function generarFirmas(elemento) {
+					    // 1. Obtener el valor actual del select
+					    const quincena = document.getElementById('quinCatSelectPost').value;
+						const NOficio1 = document.getElementById('NOficio').value;
+					    // 2. Validar que el usuario haya seleccionado una opción
+					    if (!quincena) {
+					        alert('Por favor, selecciona una quincena primero.');
+					        return false;
+					    }
+					
+					    // 3. Pedir confirmación y redirigir
+					    if (confirm('¿Está seguro de Generar Listado de Firmas?')) {
+					        const baseUrl = elemento.getAttribute('data-url');
+					        const params = new URLSearchParams({
+					            NOficio: NOficio1
+					        });
+					        window.location.href = baseUrl + encodeURIComponent(quincena)+ "?" + params.toString();
+					    }
+					}
+					function generarBloqueos(elemento) {
+					    // 1. Obtener el valor actual del select
+					    const quincena = document.getElementById('quinCatSelectPost').value;
+					    // 2. Validar que el usuario haya seleccionado una opción
+					    if (!quincena) {
+					        alert('Por favor, selecciona una quincena primero.');
+					        return false;
+					    }
+					
+					    // 3. Pedir confirmación y redirigir
+					    if (confirm('¿Está seguro de Generar Listado de Bloqueos?')) {
+					        const baseUrl = elemento.getAttribute('data-url');
+					        const params = new URLSearchParams({
+					        });
+					        window.location.href = baseUrl + encodeURIComponent(quincena)+ "?" + params.toString();
+					    }
+					}
 					$(document).ready(function () {
-
-						$("#search").keyup(function () {
+												$("#search").keyup(function () {
 
 							_this = this;
 							$.each($("#EmTable tbody tr"), function () {
@@ -165,7 +291,11 @@
 							});
 
 						});
-
+					$('#quinCatSelectPost').select2({
+							theme: 'bootstrap4',
+							placeholder: '--seleccionar--',
+							allowClear: true
+						});
 					});
 					$(document).ready(function () {
 						$(".link-detail").on("click", function (e) {

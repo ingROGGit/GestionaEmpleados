@@ -865,8 +865,7 @@
 										<p>Carga Listado</p>
 									</a>
 								</li>
-								<li class="nav-item"
-									sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ADMIN1','ROLE_OPERADORCUENTAS','ROLE_OPERADORSINAVID')">
+								<li class="nav-item">
 									<a href="/ValesDespensa/entregaTarValesDespensa" class="nav-link">
 <!--									<a href="/WORK" class="nav-link">-->
 										<div class="d-flex">
@@ -883,7 +882,7 @@
 								</li>
 								
 								<li class="nav-item"
-									sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ADMIN1','ROLE_OPERADORCUENTAS','ROLE_OPERADORSINAVID')">
+									sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ADMIN1','ROLE_OPERADORCUENTAS')">
 									<a href="/ValesDespensa/listaValesAddLote" class="nav-link">
 <!--									<a href="/WORK" class="nav-link">-->
 										<div class="d-flex">
@@ -896,6 +895,24 @@
 											</svg>
 											<p>Registra Lote</p>
 										</div>
+									</a>
+								</li>
+								<li class="nav-item">
+									<a href="/ValesDespensa/ListaFilesCierreDiario" class="nav-link">
+										<i class="nav-icon fa fa-list-ul"></i>
+										<p>Lista Cierres Diarios</p>
+									</a>
+								</li>
+								<li class="nav-item">
+									<a href="/ValesDespensa/ListaFilesFirmas" class="nav-link">
+										<i class="nav-icon fa fa-list-ul"></i>
+										<p>Lista Firmas</p>
+									</a>
+								</li>
+								<li class="nav-item">
+									<a href="/ValesDespensa/ListaFilesBloqueos" class="nav-link">
+										<i class="nav-icon fa fa-list-ul"></i>
+										<p>Lista Bloqueos</p>
 									</a>
 								</li>
 							</ul>
